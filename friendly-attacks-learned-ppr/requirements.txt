@@ -1,0 +1,10 @@
+# this repository
+torch>=1.10
+numpy
+scipy
+matplotlib
+# required by the third-party Learned-PPR baseline (third_party/learned_ppr)
+einops
+local-attention
+axial-positional-embedding
+positional-encodings

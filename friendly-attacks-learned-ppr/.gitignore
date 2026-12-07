@@ -1,0 +1,18 @@
+# experiment outputs and checkpoints
+runs/
+logs/*
+!logs/.gitkeep
+analysis_out/
+*.pt
+*.pth
+best_model
+model_*
+# third-party baseline code (not redistributed; see third_party/README.md)
+third_party/learned_ppr/*
+!third_party/learned_ppr/.gitkeep
+# python / os
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store

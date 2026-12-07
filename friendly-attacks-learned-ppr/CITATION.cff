@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Friendly Attacks on Learned-PPR Decoding for Packet-Level Network Coding"
+authors:
+  - family-names: Bassak
+    given-names: Elaheh
+    affiliation: University of Toronto
+  - family-names: Sousa
+    given-names: Elvino Silveira
+    affiliation: University of Toronto
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Friendly Attacks on Learned-PPR Decoding for Packet-Level Network Coding"
+  authors:
+    - family-names: Bassak
+      given-names: Elaheh
+    - family-names: Sousa
+      given-names: Elvino Silveira
+  collection-title: "IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)"
+  year: 2027
+  notes: "Submitted"
