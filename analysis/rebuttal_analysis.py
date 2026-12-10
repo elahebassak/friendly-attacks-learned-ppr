@@ -25,6 +25,7 @@ from matplotlib.ticker import MultipleLocator         # noqa: E402
 from scipy.stats import norm                          # noqa: E402
 
 K, N, M = 8, 15, 50
+MAX_EXTRA = 60          # a trial is a failure if it has not completed by then
 BLUE, VERM, GREEN, ORANGE, PURP, SKY, GREY = (
     "#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "0.45")
 DELTAS = [0.03, 0.05, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30, 0.40]
@@ -101,16 +102,23 @@ def boot_ci(a, b, rng, B=10000):
 def write_csv(R, out, rng):
     hdr = ["arm", "experiment", "reviewer_comment", "code", "receiver", "p_r",
            "transmit_profile", "uep_delta", "uniform_snr_offset_db", "trials",
-           "completed", "failures", "failure_rate", "mean_delay", "std_delay",
+           "completed", "failures", "failure_rate", "mean_delay",
+           "mean_is_censored", "mean_delay_lower_bound", "std_delay",
            "median_delay"] + [f"P(D<={t})" for t in range(7)] + [
            "baseline_arm", "diff_vs_baseline", "ci95_low", "ci95_high",
            "relative_change_pct", "significant"]
     rows = []
     for arm, g, rv, code, rec, pr, prof, dlt, off, base in arms():
         r = R(arm)
+        frate = r["f"] / r["n"]
+        # trials that never completed within MAX_EXTRA extra packets are excluded
+        # from mean_delay; counting them at the cap gives a lower bound on the
+        # true mean, which matters wherever the failure rate is not negligible.
+        lower = (r["d"].sum() + r["f"] * MAX_EXTRA) / r["n"]
         row = [arm, g, rv, code, rec, pr, prof, dlt, off, r["n"], len(r["d"]), r["f"],
-               round(r["f"] / r["n"], 4), round(r["m"], 4), round(r["d"].std(ddof=1), 4),
-               float(np.median(r["d"]))]
+               round(frate, 4), round(r["m"], 4),
+               "yes" if frate > 0.005 else "no", round(lower, 4),
+               round(r["d"].std(ddof=1), 4), float(np.median(r["d"]))]
         row += [round((r["d"] <= t).sum() / r["n"], 4) for t in range(7)]
         if base:
             m, lo, hi = boot_ci(R(base), r, rng)
